@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>LORONG 97 — Mimpi Buruk Bangsal 1997</title>
+  <meta name="description" content="Game horor 3D PS1 & VHS terinspirasi Outlast, Alien Isolation, P.T., Silent Hill, Amnesia, Fatal Frame, dan Phasmophobia. Jelajahi Bangsal 97 dan kabur dari Subjek 09.">
+  <meta property="og:title" content="LORONG 97 — Mimpi Buruk Bangsal 1997">
+  <meta property="og:description" content="Game horor bertahan hidup PS1/VHS dengan AI realistis, animasi PS1, kamera bebas mouse (Alt), baterai senter/IR, sensor EMF, dan audio spasial 3D.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#050403">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <canvas id="vh"></canvas>
+  <canvas id="js" width="160" height="120"></canvas>
+
+  <div id="vg"></div>
+  <div id="sl"></div>
+  <div id="st"></div>
+  <div id="nv-tint"></div>
+  <div id="ghost-flash"></div>
+
+  <div id="hud"></div>
+  <div id="bars">
+    <div class="bar-wrap" title="Stamina"><i id="sf"></i></div>
+    <div class="bar-wrap" title="Baterai Senter & IR"><i id="bf"></i></div>
+    <div class="bar-wrap" id="breath-wrap" title="Tahan Napas / Kepanikan"><i id="brf"></i></div>
+    <div id="bar-lbl">STAMINA / BATT 100% [Q Senter · V IR]</div>
+  </div>
+
+  <div id="top-ctrl">
+    <button id="mbtn" class="hud-btn" type="button">KAMERA: AKTIF [ALT]</button>
+    <button id="cm" class="hud-btn" type="button">MODE: SEREM [C]</button>
+    <button id="se" class="hud-btn" type="button">SENS: 1.0X</button>
+    <button id="audbtn" class="hud-btn" type="button">AUDIO: ON [M]</button>
+    <button id="fsbtn" class="hud-btn" type="button">LAYAR PENUH [F]</button>
+  </div>
+
+  <div id="emf-badge">EMF 1 · 18°C</div>
+
+  <div id="ch"></div>
+  <div id="sub"></div>
+  <div id="fd"></div>
+  <div id="hd"></div>
+  <div id="hide-tip">[TAHAN SPASI] TAHAN NAPAS SAAT DIA DI LUAR · [E] KELUAR</div>
+  <button id="hb" type="button"></button>
+  <div id="msg"></div>
+  <div id="jb"></div>
+  <div id="jk"></div>
+
+  <div id="touch-right">
+    <div id="breathbtn" class="tbtn">NAPAS</div>
+    <div id="irbtn" class="tbtn">IR</div>
+    <div id="flbtn" class="tbtn">SENTER</div>
+    <div id="crbtn" class="tbtn">JONGKOK</div>
+    <div id="sp" class="tbtn">LARI</div>
+  </div>
+
+  <div id="note-ov">
+    <div id="note-box">
+      <h2 id="note-title">ARSIP BANGSAL 97</h2>
+      <p id="note-body"></p>
+      <button id="note-close" type="button">TUTUP [E / SPASI]</button>
+    </div>
+  </div>
+
+  <div id="ov">
+    <h1 id="t1">LORONG 97</h1>
+    <p id="t2">Bangsal psikiatri yang dikarantina sejak Desember 1997. Temukan 5 boneka ritual, kumpulkan baterai senter, dan cari pintu keluar sebelum kewarasanmu runtuh.</p>
+    <div id="ov-stats"></div>
+
+    <div class="ov-opts" id="ov-opts">
+      <button id="diff-btn" class="opt-btn" type="button">TINGKAT: NORMAL</button>
+      <button id="inv-btn" class="opt-btn" type="button">INVERT Y: OFF</button>
+      <button id="ov-sens" class="opt-btn" type="button">SENS: 1.0X</button>
+      <button id="ov-mode" class="opt-btn" type="button">VHS: SEREM</button>
+      <button id="ov-aud" class="opt-btn" type="button">AUDIO: ON</button>
+    </div>
+
+    <div class="ov-actions">
+      <button id="go" type="button">MASUK</button>
+      <button id="restart-btn" type="button">MULAI ULANG</button>
+    </div>
+
+    <small id="ov-help">
+      <b>PC:</b> Gerakkan mouse langsung untuk melihat (geser ke tepi kiri/kanan untuk berputar 360°, <b>Alt</b> untuk unlock/lock kursor mouse!) · <b>WASD</b> jalan · <b>Shift</b> lari · <b>Ctrl / Z</b> jongkok (senyap) · <b>Q / Klik Kanan</b> Senter · <b>V</b> Night Vision IR · <b>Spasi</b> Tahan Napas di loker · <b>E</b> Interaksi · <b>P / Esc</b> Jeda.<br>
+      <b>HP:</b> Kiri jalan · Kanan lihat · Tombol LARI, JONGKOK, SENTER, IR, NAPAS, dan aksi.<br>
+      <i>Gunakan headphone! Dia tidak tahu posisimu di awal, tetapi mendengar langkahmu, mendeteksi cahaya senter, dan mengingat loker terakhir tempatmu bersembunyi.</i>
+    </small>
+  </div>
+
+  <script src="/three.min.js"></script>
+  <script src="/game.js"></script>
+</body>
+</html>
