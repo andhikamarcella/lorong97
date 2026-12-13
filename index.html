@@ -2,17 +2,17 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <title>LORONG 97 — Mimpi Buruk Bangsal 1997</title>
-  <meta name="description" content="Game horor 3D PS1 & VHS terinspirasi Outlast, Alien Isolation, P.T., Silent Hill, Amnesia, Fatal Frame, dan Phasmophobia. Jelajahi Bangsal 97 dan kabur dari Subjek 09.">
-  <meta property="og:title" content="LORONG 97 — Mimpi Buruk Bangsal 1997">
-  <meta property="og:description" content="Game horor bertahan hidup PS1/VHS dengan AI realistis, animasi PS1, kamera bebas mouse (Alt), baterai senter/IR, sensor EMF, dan audio spasial 3D.">
+  <title>LORONG 97 — Kaset Bangsal 1997</title>
+  <meta name="description" content="Game horor 3D PS1 & VHS Co-op Multiplayer terinspirasi Silent Hill, Outlast, Alien Isolation, P.T., Amnesia, Fatal Frame, dan Phasmophobia.">
+  <meta property="og:title" content="LORONG 97 — Kaset Bangsal 1997">
+  <meta property="og:description" content="Bertahan hidup sendiri atau bersama teman (Co-op 2-4 pemain) di Bangsal 97 dengan AI realistis, kamera Night Vision, radio EVP, dan animasi horor PS1.">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#050403">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body class="in-menu">
   <canvas id="c"></canvas>
   <canvas id="vh"></canvas>
   <canvas id="js" width="160" height="120"></canvas>
@@ -22,30 +22,41 @@
   <div id="st"></div>
   <div id="nv-tint"></div>
   <div id="ghost-flash"></div>
+  <div id="lidar-sweep"></div>
+  <div id="lens-dirt"></div>
 
-  <div id="hud"></div>
-  <div id="bars">
-    <div class="bar-wrap" title="Stamina"><i id="sf"></i></div>
-    <div class="bar-wrap" title="Baterai Senter & IR"><i id="bf"></i></div>
-    <div class="bar-wrap" id="breath-wrap" title="Tahan Napas / Kepanikan"><i id="brf"></i></div>
-    <div id="bar-lbl">STAMINA / BATT 100% [Q Senter · V IR]</div>
+  <!-- Diegetic Camcorder In-Game HUD (No cluttered boxes) -->
+  <div id="osd-tl">
+    <div class="osd-rec"><i class="rec-dot"></i> <span id="osd-time">00:00</span> <span id="osd-mode-tag">SP</span></div>
+    <div class="osd-obj">BONEKA <span id="osd-dolls">□□□□□</span></div>
+    <div class="osd-sub" id="osd-sub">ARSIP 0/4 · SENYAP</div>
+    <div id="mp-roster"></div>
   </div>
 
-  <div id="top-ctrl">
-    <button id="mbtn" class="hud-btn" type="button">KAMERA: AKTIF [ALT]</button>
-    <button id="cm" class="hud-btn" type="button">MODE: SEREM [C]</button>
-    <button id="se" class="hud-btn" type="button">SENS: 1.0X</button>
-    <button id="audbtn" class="hud-btn" type="button">AUDIO: ON [M]</button>
-    <button id="fsbtn" class="hud-btn" type="button">LAYAR PENUH [F]</button>
+  <div id="osd-tr">
+    <div class="batt-row" id="batt-row">
+      <span id="batt-pct">100%</span>
+      <span class="batt-shell"><i id="batt-fill"></i></span>
+    </div>
+    <div class="osd-hint" id="mbtn">ALT: BEBAS MOUSE · P: JEDA</div>
   </div>
 
-  <div id="emf-badge">EMF 1 · 18°C</div>
+  <div id="osd-bars">
+    <div class="slim-bar" id="stam-wrap"><i id="sf"></i></div>
+    <div class="slim-bar" id="breath-wrap"><i id="brf"></i></div>
+  </div>
 
+  <div id="emf-osd">
+    <div class="emf-leds" id="emf-leds"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="emf-txt" id="emf-txt">EMF 1 · 18°C · [X] LIDAR · [R] EVP</div>
+  </div>
+
+  <div id="radio-log"></div>
   <div id="ch"></div>
   <div id="sub"></div>
   <div id="fd"></div>
   <div id="hd"></div>
-  <div id="hide-tip">[TAHAN SPASI] TAHAN NAPAS SAAT DIA DI LUAR · [E] KELUAR</div>
+  <div id="hide-tip">TAHAN [SPASI] TAHAN NAPAS · [E] KELUAR LOKER</div>
   <button id="hb" type="button"></button>
   <div id="msg"></div>
   <div id="jb"></div>
@@ -53,12 +64,15 @@
 
   <div id="touch-right">
     <div id="breathbtn" class="tbtn">NAPAS</div>
-    <div id="irbtn" class="tbtn">IR</div>
+    <div id="lidarbtn" class="tbtn">LIDAR</div>
+    <div id="evpbtn" class="tbtn">EVP</div>
+    <div id="irbtn" class="tbtn">IR 🔒</div>
     <div id="flbtn" class="tbtn">SENTER</div>
     <div id="crbtn" class="tbtn">JONGKOK</div>
     <div id="sp" class="tbtn">LARI</div>
   </div>
 
+  <!-- Note Modal -->
   <div id="note-ov">
     <div id="note-box">
       <h2 id="note-title">ARSIP BANGSAL 97</h2>
@@ -67,32 +81,99 @@
     </div>
   </div>
 
+  <!-- Authentic 1997 PS1 / VHS Title & Pause Overlay -->
   <div id="ov">
-    <h1 id="t1">LORONG 97</h1>
-    <p id="t2">Bangsal psikiatri yang dikarantina sejak Desember 1997. Temukan 5 boneka ritual, kumpulkan baterai senter, dan cari pintu keluar sebelum kewarasanmu runtuh.</p>
-    <div id="ov-stats"></div>
+    <div class="ov-vignette"></div>
+    <div class="ov-shell">
+      <div class="ov-kicker">REKAMAN DITEMUKAN // BANGSAL PSIKIATRI #1997-09</div>
+      <h1 id="t1">LORONG 97</h1>
+      <p id="t2">Bangsal psikiatri yang dikarantina sejak 12 Desember 1997. Kumpulkan lima boneka ritual dan keluar sebelum Subjek 09 menemukanmu.</p>
+      <div class="ov-warn" id="ov-warn">[!] HOROR PSIKOLOGIS · BANYAK JUMPSCARE · GUNAKAN HEADPHONE</div>
 
-    <div class="ov-opts" id="ov-opts">
-      <button id="diff-btn" class="opt-btn" type="button">TINGKAT: NORMAL</button>
-      <button id="inv-btn" class="opt-btn" type="button">INVERT Y: OFF</button>
-      <button id="ov-sens" class="opt-btn" type="button">SENS: 1.0X</button>
-      <button id="ov-mode" class="opt-btn" type="button">VHS: SEREM</button>
-      <button id="ov-aud" class="opt-btn" type="button">AUDIO: ON</button>
+      <div id="menu-diff-row" class="diff-strip">
+        <button class="diff-chip" data-diff="very_easy" type="button">VERY EASY</button>
+        <button class="diff-chip" data-diff="easy" type="button">EASY</button>
+        <button class="diff-chip" data-diff="normal" type="button">NORMAL</button>
+        <button class="diff-chip" data-diff="hard" type="button">HARD</button>
+        <button class="diff-chip" data-diff="nightmare" type="button">NIGHTMARE</button>
+      </div>
+
+      <div id="ov-menu-main" class="ps1-menu">
+        <button id="go" class="ps1-item primary" type="button">MULAI MAIN (SOLO)</button>
+        <button id="restart-btn" class="ps1-item" type="button" style="display:none">ULANGI DARI AWAL</button>
+        <button id="mp-open-btn" class="ps1-item" type="button">MULTIPLAYER CO-OP (2–4)</button>
+        <button id="set-open-btn" class="ps1-item" type="button">PENGATURAN KASET</button>
+        <button id="help-open-btn" class="ps1-item" type="button">PANDUAN & KONTROL</button>
+      </div>
+
+      <!-- Sub-panel: Multiplayer Co-op -->
+      <div id="mp-panel" class="ps1-subpanel" style="display:none">
+        <div class="panel-head">CO-OP BANGSAL 97 (2–4 PEMAIN · P2P)</div>
+        <div class="field-row">
+          <label for="mp-name">NAMA</label>
+          <input id="mp-name" type="text" maxlength="12" value="PENYELIDIK">
+        </div>
+        <div class="mp-cols">
+          <div class="mp-col">
+            <button id="mp-host-btn" class="ps1-btn" type="button">BUAT RUANG (HOST)</button>
+            <div id="mp-room-box" style="display:none">
+              <div class="room-code-lbl">KODE RUANG: <b id="mp-room-code">----</b></div>
+              <button id="mp-copy-btn" class="ps1-mini" type="button">SALIN KODE</button>
+            </div>
+          </div>
+          <div class="mp-col">
+            <div class="field-row">
+              <input id="mp-join-code" type="text" maxlength="6" placeholder="KODE 4 DIGIT">
+              <button id="mp-join-btn" class="ps1-btn" type="button">GABUNG</button>
+            </div>
+          </div>
+        </div>
+        <div id="mp-status">Siap terhubung (WebRTC Online + Sinkronisasi Tab Lokal).</div>
+        <div id="mp-players-list"></div>
+        <div class="panel-actions">
+          <button id="mp-start-btn" class="ps1-item primary" type="button" style="display:none">MULAI MISI CO-OP</button>
+          <button id="mp-leave-btn" class="ps1-mini" type="button" style="display:none">KELUAR RUANG</button>
+          <button id="mp-back-btn" class="ps1-mini" type="button">KEMBALI</button>
+        </div>
+      </div>
+
+      <!-- Sub-panel: Settings -->
+      <div id="set-panel" class="ps1-subpanel" style="display:none">
+        <div class="panel-head">PENGATURAN KASET & KAMERA</div>
+        <div class="set-grid">
+          <button id="diff-btn" class="ps1-btn" type="button">TINGKAT: NORMAL</button>
+          <button id="inv-btn" class="ps1-btn" type="button">INVERT Y: OFF</button>
+          <button id="ov-sens" class="ps1-btn" type="button">SENSITIVITAS: 1.0X</button>
+          <button id="ov-mode" class="ps1-btn" type="button">VHS: SEREM</button>
+          <button id="ov-aud" class="ps1-btn" type="button">AUDIO: ON</button>
+          <button id="ov-fs" class="ps1-btn" type="button">LAYAR PENUH [F]</button>
+        </div>
+        <div class="panel-actions">
+          <button id="set-back-btn" class="ps1-mini" type="button">KEMBALI</button>
+        </div>
+      </div>
+
+      <!-- Sub-panel: Controls & Survival Guide -->
+      <div id="help-panel" class="ps1-subpanel" style="display:none">
+        <div class="panel-head">KONTROL & PROTOKOL BERTAHAN HIDUP</div>
+        <div class="help-text">
+          <p><b>KAMERA PC:</b> Gerakkan mouse langsung untuk melihat (geser ke tepi kiri/kanan layar untuk memutar 360°). Tekan <b>ALT</b> kapan saja untuk membebaskan/mengunci kursor tanpa menjeda game.</p>
+          <p><b>GERAK & FISIKA:</b> <b>WASD</b> jalan · <b>Shift</b> lari · <b>Ctrl / Z</b> jongkok (senyap). Tabrak atau dorong <b>kursi roda, tiang infus, dan kardus</b> secara fisik!</p>
+          <p><b>ALAT & INTERAKSI [E]:</b> <b>Q / Klik Kanan</b> Senter · <b>X / Klik Tengah</b> Scan LiDAR atas-ke-bawah · <b>V</b> Night Vision IR (cari Modul IR dulu!) · <b>R</b> Radio EVP · <b>E</b> Interaksi hampir semua objek (Loker, Pintu buka/tutup, Saklar Lampu, Ranjang, Telepon, Obat, Catatan, Tolong Teman) · <b>Spasi</b> Tahan Napas.</p>
+          <p><b>ANCAMAN:</b> Di tempat gelap tanpa senter atau lampu menyala, Subjek 09 <b>tidak bisa melihatmu</b>—dia melacak suara dan mengingat loker terakhirmu tanpa membukanya.</p>
+        </div>
+        <div class="panel-actions">
+          <button id="help-back-btn" class="ps1-mini" type="button">KEMBALI</button>
+        </div>
+      </div>
+
+      <div id="ov-stats" class="ov-tape-footer"></div>
     </div>
-
-    <div class="ov-actions">
-      <button id="go" type="button">MASUK</button>
-      <button id="restart-btn" type="button">MULAI ULANG</button>
-    </div>
-
-    <small id="ov-help">
-      <b>PC:</b> Gerakkan mouse langsung untuk melihat (geser ke tepi kiri/kanan untuk berputar 360°, <b>Alt</b> untuk unlock/lock kursor mouse!) · <b>WASD</b> jalan · <b>Shift</b> lari · <b>Ctrl / Z</b> jongkok (senyap) · <b>Q / Klik Kanan</b> Senter · <b>V</b> Night Vision IR · <b>Spasi</b> Tahan Napas di loker · <b>E</b> Interaksi · <b>P / Esc</b> Jeda.<br>
-      <b>HP:</b> Kiri jalan · Kanan lihat · Tombol LARI, JONGKOK, SENTER, IR, NAPAS, dan aksi.<br>
-      <i>Gunakan headphone! Dia tidak tahu posisimu di awal, tetapi mendengar langkahmu, mendeteksi cahaya senter, dan mengingat loker terakhir tempatmu bersembunyi.</i>
-    </small>
   </div>
 
   <script src="/three.min.js"></script>
+  <script src="/peerjs.min.js"></script>
+  <script src="/net.js"></script>
   <script src="/game.js"></script>
 </body>
 </html>
