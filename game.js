@@ -22,14 +22,34 @@
     throw e;
   }
 
-  /* 5 Difficulty Configurations */
+  /* 5 Difficulty Configurations (Every Mode Has Distinct Pros & Drawbacks!) */
   const DIFF_ORDER = ['very_easy', 'easy', 'normal', 'hard', 'nightmare'];
   const DIFF_CFG = {
-    very_easy: { label: 'VERY EASY', speed: 0.92, chase: 1.32, lunge: 6.2, sight: 0.65, batt: 0.45, evRate: 1.55, lockerDur: 3.4, dreadMul: 0.4, batCount: 10 },
-    easy:      { label: 'EASY',      speed: 1.10, chase: 1.55, lunge: 7.4, sight: 0.80, batt: 0.70, evRate: 1.25, lockerDur: 4.6, dreadMul: 0.65, batCount: 9 },
-    normal:    { label: 'NORMAL',    speed: 1.30, chase: 1.85, lunge: 8.8, sight: 1.00, batt: 1.00, evRate: 1.00, lockerDur: 6.5, dreadMul: 1.0, batCount: 7 },
-    hard:      { label: 'HARD',      speed: 1.48, chase: 2.12, lunge: 9.5, sight: 1.15, batt: 1.25, evRate: 0.80, lockerDur: 7.8, dreadMul: 1.25, batCount: 6 },
-    nightmare: { label: 'NIGHTMARE', speed: 1.65, chase: 2.38, lunge: 10.3, sight: 1.28, batt: 1.50, evRate: 0.62, lockerDur: 9.2, dreadMul: 1.5, batCount: 5 }
+    very_easy: {
+      label: 'VERY EASY', speed: 0.92, chase: 1.32, lunge: 6.2, sight: 0.65, batt: 0.45, evRate: 1.55, lockerDur: 3.4, dreadMul: 0.4, batCount: 10,
+      stamDrain: 1.45, lidarMax: 7.0, lidarCD: 2.4, noiseMul: 0.6, deadLamp: 0.20, pillCount: 4, manSpd: 1.0, countsRecord: false,
+      flaw: 'Kekurangan: Stamina boros (-45% daya lari), jangkauan LiDAR pendek (7m), & tidak masuk rekor kabur.'
+    },
+    easy: {
+      label: 'EASY', speed: 1.10, chase: 1.55, lunge: 7.4, sight: 0.80, batt: 0.70, evRate: 1.25, lockerDur: 4.6, dreadMul: 0.65, batCount: 9,
+      stamDrain: 1.0, lidarMax: 10.2, lidarCD: 2.4, noiseMul: 1.25, deadLamp: 0.48, pillCount: 3, manSpd: 1.2, countsRecord: true,
+      flaw: 'Kekurangan: 48% lampu koridor padam sejak awal & langkahmu lebih berisik (+25% radius suara).'
+    },
+    normal: {
+      label: 'NORMAL', speed: 1.30, chase: 1.85, lunge: 8.8, sight: 1.00, batt: 1.00, evRate: 1.00, lockerDur: 6.5, dreadMul: 1.0, batCount: 7,
+      stamDrain: 1.0, lidarMax: 10.2, lidarCD: 2.4, noiseMul: 1.0, deadLamp: 0.28, pillCount: 3, manSpd: 1.55, countsRecord: true,
+      flaw: 'Kekurangan: Baterai terbatas (7 buah) & manekin merayap lebih agresif saat tidak ditatap.'
+    },
+    hard: {
+      label: 'HARD', speed: 1.48, chase: 2.12, lunge: 9.5, sight: 1.15, batt: 1.25, evRate: 0.80, lockerDur: 7.8, dreadMul: 1.25, batCount: 6,
+      stamDrain: 1.05, lidarMax: 10.2, lidarCD: 3.8, noiseMul: 1.28, deadLamp: 0.35, pillCount: 2, manSpd: 1.85, countsRecord: true,
+      flaw: 'Kekurangan: Monster cepat & pendengaran tajam (+28%), jeda isi ulang LiDAR lebih lama (3.8 detik).'
+    },
+    nightmare: {
+      label: 'NIGHTMARE', speed: 1.65, chase: 2.38, lunge: 10.3, sight: 1.28, batt: 1.50, evRate: 0.62, lockerDur: 9.2, dreadMul: 1.5, batCount: 5,
+      stamDrain: 1.2, lidarMax: 9.5, lidarCD: 4.2, noiseMul: 1.4, deadLamp: 0.55, pillCount: 0, manSpd: 2.1, countsRecord: true,
+      flaw: 'Kekurangan: Tanpa Obat Penenang di map (0 pil), baterai boros (1.5x), sering blackout & monster sangat brutal.'
+    }
   };
   const diffCfg = () => DIFF_CFG[prefs.diff] || DIFF_CFG.normal;
 
@@ -391,7 +411,7 @@
   }
 
   function castLidarRay(ox, oy, oz, dx, dy, dz) {
-    const MAX_D = 10.2;
+    const MAX_D = diffCfg().lidarMax;
     let bestT = MAX_D + 1;
     let cr = 0.65, cg = 0.85, cb = 0.88, isRed = false;
 
@@ -503,7 +523,7 @@
   function triggerLidarScan() {
     if (state !== 'play' || noteOpen || downed) return;
     if (lidarCD > 0 || lidarScanning) return;
-    lidarCD = 2.4;
+    lidarCD = diffCfg().lidarCD;
     lidarAnimT = 0.45;
     handClickT = 0.2;
     lidarCount = 0;
@@ -584,14 +604,14 @@
   /* Game State */
   let lockers = [], lamps = [], stairs = [], doors = [], dolls = [], batteries = [], notes = [], hangs = [], puddles = [], physProps = [], beds = [], switches = [], phones = [], pills = [], mannequins = [], footprints = [], fogWisps = [];
   let irItem = null, irUnlocked = false;
-  let exitM = null, exitLightMat = null;
+  let exitM = null, exitDoorPivot = null, exitLightMat = null;
   let hidden = 0, hl = null, hy = 0, crouch = false, eyeH = 1.55;
-  let nearL = null, nearD = null, nearN = null, nearMate = null, nearBed = null, nearSwitch = null, nearPhone = null, nearPhys = null, knk = 0, talkT = 8;
+  let nearL = null, nearD = null, nearN = null, nearMate = null, nearBed = null, nearSwitch = null, nearPhone = null, nearPhys = null, nearCorpse = null, knk = 0, talkT = 8;
   let bobT = 0, rollS = 0, bobPitch = 0, gpA = false, gpF = false, gpC = false;
   let g, dist, state = 'menu', P = { x: 0, z: 0, vx: 0, vz: 0 }, yaw = 0, pitch = 0;
   let flashYaw = 0, flashPitch = 0, handClickT = 0, handReloadT = 0, reachAnimT = 0;
   let got = 0, notesRead = 0, tm = 0, evT = 16, blackT = 0, shake = 0, scareT = 0, scareD = 1;
-  let hb = 0, near = 0, dread = 0, bw = 0, emfLevel = 1, emfBeepT = 0, bloodyStepsLeft = 0;
+  let hb = 0, near = 0, dread = 0, bw = 0, emfLevel = 1, emfBeepT = 0, bloodyStepsLeft = 0, bloodLensAmt = 0;
   let sprint = 0, stam = 1, tired = 0, flashOn = true, nvOn = false, battery = 1;
   let breathStam = 1, breathTired = false, holdingBreath = false, noiseLevel = 0;
   let stepT = 0, fk = 0, ambT = 5, pt = '';
@@ -760,16 +780,39 @@
       fogWisps.push({ mesh: m, bx: mx, bz: mz, by: my, phase: rng() * 6.28 });
     });
 
-    /* Blood Puddles */
-    sh.slice(6, 18).forEach(o => {
+    /* Blood Puddles + Dragged Blood Trails */
+    sh.slice(6, 24).forEach(o => {
       const px = (o[0] + 0.5) * S + (rng() - 0.5) * 0.6, pz = (o[1] + 0.5) * S + (rng() - 0.5) * 0.6;
-      const pd = new T.Mesh(new T.CircleGeometry(0.45 + rng() * 0.35, 7), new T.MeshBasicMaterial({ color: 0x2b0404, transparent: true, opacity: 0.78 }));
+      const pd = new T.Mesh(new T.CircleGeometry(0.5 + rng() * 0.45, 7), new T.MeshBasicMaterial({ color: 0x3b0202, transparent: true, opacity: 0.85 }));
       pd.rotation.x = -Math.PI / 2; pd.position.set(px, 0.015, pz);
       world.add(pd); puddles.push({ x: px, z: pz, cd: 0 });
+      if (rng() < 0.65) {
+        const drag = new T.Mesh(new T.PlaneGeometry(0.45, 1.9), new T.MeshBasicMaterial({ color: 0x380202, transparent: true, opacity: 0.72 }));
+        drag.rotation.x = -Math.PI / 2; drag.rotation.z = rng() * 3.14;
+        drag.position.set(px, 0.016, pz); world.add(drag);
+      }
     });
 
-    /* Wall Bloodstains */
-    sh.slice(18, 38).forEach(o => {
+    /* Mutilated Patient/Nurse Corpses on Floor (Story Props) */
+    sh.slice(8, 12).forEach(o => {
+      const cx0 = (o[0] + 0.5) * S + (rng() - 0.5) * 0.5, cz0 = (o[1] + 0.5) * S + (rng() - 0.5) * 0.5;
+      const C = new T.Group();
+      C.add(
+        bx(0.42, 0.16, 0.82, 0xbab4a4, 0, 0.08, 0),
+        bx(0.22, 0.2, 0.22, 0x8f8878, 0, 0.1, -0.52),
+        bx(0.12, 0.1, 0.55, 0x8f8878, -0.14, 0.06, 0.6),
+        bx(0.12, 0.1, 0.55, 0x8f8878, 0.16, 0.06, 0.56),
+        bx(0.28, 0.03, 0.35, 0x450303, 0.04, 0.17, -0.1)
+      );
+      const pool = new T.Mesh(new T.CircleGeometry(0.75, 8), new T.MeshBasicMaterial({ color: 0x360202, transparent: true, opacity: 0.88 }));
+      pool.rotation.x = -Math.PI / 2; pool.position.y = 0.014; C.add(pool);
+      C.position.set(cx0, 0, cz0); C.rotation.y = rng() * 6;
+      world.add(C);
+      puddles.push({ x: cx0, z: cz0, cd: 0, corpse: true, inspected: false });
+    });
+
+    /* Heavy Wall Bloodstains & Handprints */
+    sh.slice(16, 42).forEach(o => {
       const d = wl(o); if (!d.length) return;
       const [a, b] = d[0], c = document.createElement('canvas'); c.width = c.height = 32;
       const x = c.getContext('2d'); x.fillStyle = 'rgba(42,0,0,.88)';
@@ -798,6 +841,14 @@
     {
       title: 'PROTOKOL LOKER & CO-OP',
       body: 'Subjek 09 mengingat loker terakhir tempatmu bersembunyi, namun dia tidak bisa membukanya. Tahan napas [SPASI] saat dia menggedor di luar.\n\nKamu juga bisa MENUTUP kembali pintu [E] di belakangmu untuk memperlambatnya.'
+    },
+    {
+      title: 'SURAT PERAWAT RINA — 12 DES 1997',
+      body: 'Darah di lantai bukan milik pasien lain. Dokter Hendra mengunci seluruh bangsal setelah Sari (Subjek 09) menyembelih penjaga malam.\n\nJika kamu datang mencari adikmu yang hilang minggu lalu... tinggalkan tempat ini. Dia sudah menjadikan lima boneka sebagai jangkar arwahnya.'
+    },
+    {
+      title: 'REKAMAN INTEROGASI #09 — DR. HENDRA',
+      body: '"Kenapa kau mengambil boneka mereka, Sari?"\n[Suara rekaman terdistorsi...]\n"Karena di dalam ruang gelap itu... mereka tidak bisa lari. Dan siapa pun yang masuk ke Lorong 97 akan ikut bersamaku keluar."'
     }
   ];
 
@@ -849,7 +900,7 @@
       const m = new T.Mesh(new T.BoxGeometry(1.2, 0.05, 0.25), new T.MeshBasicMaterial({ color: 0xffffff }));
       m.position.set(cx(o), 2.95, cz(o));
       world.add(m);
-      const lamp = { mesh: m, x: cx(o), z: cz(o), dead: rng() < 0.28, userOff: false };
+      const lamp = { mesh: m, x: cx(o), z: cz(o), dead: rng() < diffCfg().deadLamp, userOff: false };
       lamps.push(lamp);
 
       /* Put interactive Wall Light Switch near every 3rd lamp */
@@ -970,7 +1021,7 @@
     sh().filter(o => o[2] >= 2 && notExit(o)).slice(0, bCount).forEach(o => {
       spawnBattery(cx(o) + (rng() - 0.5) * 0.65, cz(o) + (rng() - 0.5) * 0.65);
     });
-    sh().filter(o => o[2] >= 3 && notExit(o)).slice(0, 3).forEach(o => {
+    sh().filter(o => o[2] >= 3 && notExit(o)).slice(0, diffCfg().pillCount).forEach(o => {
       spawnPill(cx(o) + (rng() - 0.5) * 0.6, cz(o) + (rng() - 0.5) * 0.6);
     });
 
@@ -1160,7 +1211,7 @@
 
   function handleNoiseAt(x, z, radius, label = '') {
     if (state !== 'play' || aiState === 'chase') return;
-    const effectiveRadius = radius * (prefs.diff === 'very_easy' ? 0.55 : prefs.diff === 'easy' ? 0.75 : 1);
+    const effectiveRadius = radius * diffCfg().noiseMul;
     const d = Math.hypot(x - en.position.x, z - en.position.z);
     if (d <= effectiveRadius) {
       const gx = Math.floor(x / S), gy = Math.floor(z / S);
@@ -1204,6 +1255,7 @@
     stinger(); scareT = scareD = d;
     jc.style.display = 'block'; screech(d + 0.35); shake = 0.9;
     dread = Math.min(1, dread + 0.25 * diffCfg().dreadMul);
+    bloodLensAmt = Math.min(1, bloodLensAmt + 0.65);
   }
 
   function face2() {
@@ -1549,6 +1601,19 @@
       return;
     }
 
+    if (nearCorpse) {
+      nearCorpse.inspected = true;
+      clickSfx(); dread = Math.min(1, dread + 0.15); bloodLensAmt = Math.min(1, bloodLensAmt + 0.35);
+      storyBanner([
+        'Jasad perawat malam tercabik. Di saku seragamnya ada sobekan kertas: "DIA MENGUNCI PINTU DARI DALAM."',
+        'Korban tanpa nama... darahnya masih hangat dan menyeret ke arah loker di ujung lorong.',
+        'Jari-jarinya membeku menunjuk ke dinding bertuliskan: "KEMBALIKAN LIMA BONEKA SARI."',
+        'Mayat penjaga bangsal. Senternya sudah pecah dihantam sesuatu dari atas langit-langit.'
+      ][Math.random() * 4 | 0], 4500);
+      if (Math.random() < 0.45) whisper(false);
+      return;
+    }
+
     if (nearPhys) {
       const p = nearPhys;
       const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
@@ -1623,19 +1688,23 @@
 
     exitM = new T.Group();
     const frameMat = lm(0x2d332d), doorMat = lm(0x18261a);
+    exitDoorPivot = new T.Group();
+    exitDoorPivot.position.set(-0.85, 0, 0);
     const gate = new T.Mesh(new T.BoxGeometry(1.7, 2.5, 0.25), doorMat);
+    gate.position.set(0.85, 0, 0);
     const leftPillar = new T.Mesh(new T.BoxGeometry(0.18, 2.6, 0.35), frameMat); leftPillar.position.set(-0.9, 0, 0);
     const rightPillar = new T.Mesh(new T.BoxGeometry(0.18, 2.6, 0.35), frameMat); rightPillar.position.set(0.9, 0, 0);
     exitLightMat = new T.MeshBasicMaterial({ color: 0xcc2222, fog: false });
     const lightBar = new T.Mesh(new T.BoxGeometry(1.4, 0.22, 0.32), exitLightMat); lightBar.position.set(0, 1.38, 0);
-    exitM.add(gate, leftPillar, rightPillar, lightBar);
+    exitM.add(exitDoorPivot, leftPillar, rightPillar, lightBar);
 
     const exSignC = document.createElement('canvas'); exSignC.width = 128; exSignC.height = 48;
     const exCtx = exSignC.getContext('2d'); exCtx.fillStyle = '#081208'; exCtx.fillRect(0, 0, 128, 48);
     exCtx.font = 'bold 22px Courier New'; exCtx.fillStyle = '#6f8'; exCtx.textAlign = 'center'; exCtx.fillText('KELUAR', 64, 31);
     const exSignTex = new T.CanvasTexture(exSignC); exSignTex.magFilter = exSignTex.minFilter = T.NearestFilter;
     const exSignMesh = new T.Mesh(new T.PlaneGeometry(1.1, 0.38), new T.MeshBasicMaterial({ map: exSignTex }));
-    exSignMesh.position.set(0, 0.92, 0.14); exitM.add(exSignMesh);
+    exSignMesh.position.set(0.85, 0.92, 0.14);
+    exitDoorPivot.add(gate, exSignMesh);
     exitM.position.set((ex[0] + 0.5) * S, 1.25, (ex[1] + 0.5) * S);
     const exWall = dirs.find(([a, b]) => g[ex[1] + b]?.[ex[0] + a] === 1);
     if (exWall) {
@@ -1671,8 +1740,9 @@
     footprints = [];
     lidarCount = 0; lidarLife = 0; lidarScanning = false; lidarMat.opacity = 0; lidarGeo.setDrawRange(0, 0);
 
-    hidden = 0; crouch = false; eyeH = 1.55; downed = false; bleedTimer = 25; bloodyStepsLeft = 0;
+    hidden = 0; crouch = false; eyeH = 1.55; downed = false; bleedTimer = 25; bloodyStepsLeft = 0; bloodLensAmt = 0;
     irUnlocked = false; evpActive = false;
+    $('blood-lens').style.opacity = 0; $('story-banner').style.opacity = 0;
     $('hd').style.display = 'none'; $('hide-tip').style.display = 'none';
     $('breath-wrap').classList.remove('visible'); $('breathbtn').style.display = 'none';
     document.body.classList.remove('nv-on', 'panic');
@@ -1691,6 +1761,8 @@
     const ef = open.filter(o => o[2] >= 17);
     const e = (ef.length ? ef : open.slice(-5))[(rng() * (ef.length ? ef.length : 5)) | 0];
     en.position.set((e[0] + 0.5) * S, 0, (e[1] + 0.5) * S);
+    en.rotation.set(0, 0, 0);
+    en.jaw.scale.y = 1;
     en.visible = true;
     aiState = 'patrol'; aiGoalStr = ''; aiDist = null; aiPauseT = 1.5;
     aiLostSightT = 0; lastSeenPos = null; lastKnownLocker = null;
@@ -1753,6 +1825,14 @@
     $('evpbtn').textContent = evpActive ? 'EVP ON' : 'EVP';
   }
 
+  function storyBanner(txt, ms = 4200) {
+    const sb = $('story-banner');
+    sb.textContent = txt;
+    sb.style.opacity = 1;
+    clearTimeout(storyBanner.t);
+    storyBanner.t = setTimeout(() => { sb.style.opacity = 0; }, ms);
+  }
+
   function msg(t, ms = 3200) {
     const m = $('msg'); m.textContent = t; m.style.opacity = 1;
     clearTimeout(msg.t); msg.t = setTimeout(() => { m.style.opacity = 0; }, ms);
@@ -1799,6 +1879,8 @@
     const bt = prefs.bestTimes[prefs.diff];
     const bTxt = bt != null ? formatTime(bt) : '--:--';
     $('ov-stats').textContent = `TINGKAT: ${cfg.label}  |  REKOR: ${bTxt}  |  KABUR: ${prefs.escapes}x`;
+    $('diff-flaw').textContent = cfg.flaw;
+    $('set-diff-flaw').textContent = cfg.flaw;
     $('diff-btn').textContent = 'TINGKAT: ' + cfg.label;
     $('diff-btn').classList.toggle('active', prefs.diff === 'hard' || prefs.diff === 'nightmare');
     document.querySelectorAll('.diff-chip').forEach(btn => {
@@ -1828,8 +1910,10 @@
     $('ov').style.display = 'none'; $('restart-btn').style.display = 'none';
     document.body.classList.remove('in-menu');
     state = 'play'; mouseUnlocked = false; hasMousePos = false; syncMouseModeUI();
-    addTimer(() => { $('fd').style.opacity = 0; }, 320);
-    msg('12 DES 1997 — 03:14 — Semua objek bisa diinteraksi [E]. Pakai [X] LiDAR saat gelap!', 5600);
+    addTimer(() => { $('fd').style.opacity = 0; }, 350);
+    addTimer(() => { if (state === 'play') bang(); }, 550);
+    storyBanner('KASUS #1997-09 — PUKUL 03:14 WIB. Kamu masuk ke Bangsal 97 untuk mencari adikmu yang hilang... namun pintu masuk di belakangmu baru saja terbanting terkunci.', 5200);
+    msg('Semua objek bisa diinteraksi [E] · [X] LiDAR saat gelap · Cari 5 boneka ritual!', 5600);
   }
 
   function end(win) {
@@ -1838,26 +1922,146 @@
     finishMatch(win);
   }
 
+  /* 3D Animated Cutscene Endings (Win & Caught) */
+  let csWin = false, csT = 0, csStage = 0, csStartX = 0, csStartZ = 0, csStartYaw = 0, csDone = false;
+
   function finishMatch(win) {
-    state = win ? 'win' : 'dead';
+    if (state === 'cutscene' || state === 'win' || state === 'dead') return;
     clearAsync();
     document.body.classList.remove('cam-active', 'nv-on', 'panic');
     document.body.classList.add('mouse-free');
+    $('hb').style.display = 'none';
+    $('hide-tip').style.display = 'none';
+    $('hd').style.display = 'none';
+
+    state = 'cutscene';
+    csWin = win;
+    csT = 0;
+    csStage = 0;
+    csDone = false;
+    csStartX = P.x;
+    csStartZ = P.z;
+    csStartYaw = yaw;
 
     if (win) {
-      prefs.escapes++;
-      const prev = prefs.bestTimes[prefs.diff];
-      if (prev == null || tm < prev) prefs.bestTimes[prefs.diff] = tm;
-      savePrefs(); $('st').style.opacity = 0; msg('');
-      addTimer(() => {
-        scare(1.2); speak('Aku ikut denganmu.');
-        addTimer(() => {
-          over('DIA IKUT KELUAR BERSAMAMU', `Waktu: ${formatTime(tm)} · Mode: ${diffCfg().label} · Arsip: ${notesRead}/${NOTES.length}`, 'MAIN LAGI');
-        }, 1300);
-      }, 1400);
+      const cfg = diffCfg();
+      if (cfg.countsRecord) {
+        prefs.escapes++;
+        const prev = prefs.bestTimes[prefs.diff];
+        if (prev == null || tm < prev) prefs.bestTimes[prefs.diff] = tm;
+        savePrefs();
+      }
+      $('st').style.opacity = 0;
+      msg('');
+      creak();
+      steps(4);
     } else {
-      scare(1.2); speak('Ketemu kamu.');
-      addTimer(() => { over('KAMU TERTANGKAP', `Bertahan ${formatTime(tm)} · Boneka terkumpul: ${got}/5`, 'COBA LAGI'); }, 1400);
+      en.visible = true;
+      enEyeLight.intensity = 1.8;
+      growl(true);
+      shake = 1.0;
+    }
+  }
+
+  function updCutscene(dt) {
+    csT += dt;
+    const ps1t = Math.floor(csT * 14) / 14;
+    if (csWin) {
+      /* WIN CUTSCENE: Exit door swings open -> walk through -> turn 180 -> Subjek 09 lunges at lens! */
+      const fx = Math.sin(exitM.rotation.y), fz = Math.cos(exitM.rotation.y);
+      if (csT < 1.35) {
+        const k = Math.min(1, csT / 1.35);
+        if (exitDoorPivot) exitDoorPivot.rotation.y = -1.65 * k;
+        const targetX = exitM.position.x + fx * 1.4, targetZ = exitM.position.z + fz * 1.4;
+        const walkX = csStartX + (targetX - csStartX) * k;
+        const walkZ = csStartZ + (targetZ - csStartZ) * k;
+        const targetYaw = Math.atan2(exitM.position.x - csStartX, exitM.position.z - csStartZ) + Math.PI;
+        yaw += wrapAngle(targetYaw - yaw) * Math.min(1, dt * 5);
+        cam.position.set(walkX, 1.55 + Math.sin(csT * 10) * 0.045, walkZ);
+        cam.rotation.set(0.03 * Math.sin(csT * 5), yaw, Math.cos(csT * 5) * 0.025);
+        scene.fog.color.setRGB(0.04 + k * 0.14, 0.04 + k * 0.16, 0.04 + k * 0.15);
+        scene.background.copy(scene.fog.color);
+      } else if (csT < 2.65) {
+        const k = (csT - 1.35) / 1.3;
+        if (csStage === 0) {
+          csStage = 1;
+          if (exitDoorPivot) exitDoorPivot.rotation.y = 0;
+          bang();
+          speak('Jangan menoleh...');
+          en.position.set(exitM.position.x - fx * 1.6, 0, exitM.position.z - fz * 1.6);
+          en.rotation.y = Math.atan2(cam.position.x - en.position.x, cam.position.z - en.position.z);
+          en.visible = true;
+          enEyeLight.intensity = 2.0;
+        }
+        /* Slowly turn 180 degrees back toward the dark door */
+        const lookBackYaw = Math.atan2(en.position.x - cam.position.x, en.position.z - cam.position.z) + Math.PI;
+        yaw += wrapAngle(lookBackYaw - yaw) * Math.min(1, dt * 3.4);
+        cam.rotation.set(Math.sin(csT * 6) * 0.015, yaw, Math.sin(k * Math.PI) * 0.06);
+        flashLight.intensity = Math.random() < 0.15 ? 0.3 : 2.3;
+        scene.fog.color.setRGB(0.08, 0.03, 0.03);
+        scene.background.copy(scene.fog.color);
+      } else if (csT < 3.65) {
+        if (csStage === 1) {
+          csStage = 2;
+          screech(0.75);
+          speak('Aku ikut denganmu.');
+        }
+        const k = (csT - 2.65) / 1.0;
+        const targetX = cam.position.x + Math.sin(yaw) * 0.72;
+        const targetZ = cam.position.z + Math.cos(yaw) * 0.72;
+        en.position.x += (targetX - en.position.x) * Math.min(1, dt * 10);
+        en.position.z += (targetZ - en.position.z) * Math.min(1, dt * 10);
+        en.position.y = Math.sin(k * Math.PI) * 0.25;
+        en.armL.rotation.x = -1.6; en.armR.rotation.x = -1.6;
+        en.jaw.scale.y = 2.2;
+        en.head.rotation.z = Math.sin(ps1t * 45) * 0.4;
+        cam.rotation.set((Math.random() - 0.5) * 0.12, yaw + (Math.random() - 0.5) * 0.1, (Math.random() - 0.5) * 0.18);
+        $('st').style.opacity = 0.65;
+      } else if (!csDone) {
+        csDone = true;
+        state = 'win';
+        scare(0.95);
+        addTimer(() => {
+          const recNote = diffCfg().countsRecord ? '' : ' (Latihan — tidak masuk rekor)';
+          over('DIA IKUT KELUAR BERSAMAMU', `Waktu: ${formatTime(tm)} · Mode: ${diffCfg().label}${recNote} · Arsip: ${notesRead}/${NOTES.length}`, 'MAIN LAGI');
+        }, 1050);
+      }
+      flashRig.position.copy(cam.position); flashRig.rotation.copy(cam.rotation);
+    } else {
+      /* DEATH CUTSCENE: Camera whips to Subjek 09 -> slash & head-snap -> dragged to bloody floor! */
+      const lookEnYaw = Math.atan2(en.position.x - cam.position.x, en.position.z - cam.position.z) + Math.PI;
+      if (csT < 1.35) {
+        const k = csT / 1.35;
+        yaw += wrapAngle(lookEnYaw - yaw) * Math.min(1, dt * 14);
+        const holdX = cam.position.x - Math.sin(lookEnYaw) * 1.05;
+        const holdZ = cam.position.z - Math.cos(lookEnYaw) * 1.05;
+        en.position.x += (holdX - en.position.x) * Math.min(1, dt * 12);
+        en.position.z += (holdZ - en.position.z) * Math.min(1, dt * 12);
+        en.rotation.y = Math.atan2(cam.position.x - en.position.x, cam.position.z - en.position.z);
+        en.armL.rotation.x = -1.5 + Math.sin(ps1t * 22) * 0.8;
+        en.armR.rotation.x = -1.5 - Math.sin(ps1t * 22) * 0.8;
+        en.jaw.scale.y = 2.1;
+        en.head.rotation.z = Math.sin(ps1t * 36) * 0.65;
+
+        const dropY = 1.55 - Math.pow(Math.max(0, (csT - 0.45) / 0.9), 1.4) * 1.22;
+        const tilt = Math.max(0, (csT - 0.45) / 0.9) * 0.85;
+        cam.position.y = Math.max(0.32, dropY) + (Math.random() - 0.5) * 0.08;
+        cam.rotation.set(0.28 * k + (Math.random() - 0.5) * 0.1, yaw + (Math.random() - 0.5) * 0.1, tilt);
+        scene.fog.color.setRGB(0.16, 0.015, 0.015);
+        scene.background.copy(scene.fog.color);
+        $('blood-lens').style.opacity = Math.min(0.95, 0.4 + k * 0.55);
+        $('st').style.opacity = 0.45 + k * 0.45;
+      } else if (!csDone) {
+        csDone = true;
+        state = 'dead';
+        en.position.y = 0;
+        scare(1.0);
+        speak('Ketemu kamu.');
+        addTimer(() => {
+          over('KAMU TERTANGKAP', `Bertahan ${formatTime(tm)} · Mode: ${diffCfg().label} · Boneka terkumpul: ${got}/5`, 'COBA LAGI');
+        }, 1150);
+      }
+      flashRig.position.copy(cam.position); flashRig.rotation.copy(cam.rotation);
     }
   }
 
@@ -2001,7 +2205,7 @@
     let wishX = f[0] * az + r[0] * ax, wishZ = f[1] * az + r[1] * ax;
     const wishLen = (hidden || downed) ? 0 : Math.hypot(wishX, wishZ);
     const run = !crouch && (sprint || keys.ShiftLeft || keys.ShiftRight || (gp && gp.buttons[10] && gp.buttons[10].pressed)) && !tired && wishLen > 0.05;
-    stam = Math.max(0, Math.min(1, stam + (run ? -0.25 : 0.17) * dt));
+    stam = Math.max(0, Math.min(1, stam + (run ? -0.25 * cfg.stamDrain : 0.17) * dt));
     if (stam <= 0.02) tired = 1; if (stam > 0.35) tired = 0;
 
     const topSpd = run ? 5.6 : crouch ? 2.0 : 3.35;
@@ -2378,7 +2582,7 @@
       const lookingAtM = Math.abs(wrapAngle(dirToM - (yaw + Math.PI))) < 0.95 && hasLOS(P.x, P.z, m.mesh.position.x, m.mesh.position.z);
       if (!lookingAtM && hasLOS(m.mesh.position.x, m.mesh.position.z, P.x, P.z)) {
         const vx1 = P.x - m.mesh.position.x, vz1 = P.z - m.mesh.position.z, vl1 = Math.hypot(vx1, vz1) || 1;
-        const nx = m.mesh.position.x + (vx1 / vl1) * 1.4 * dt, nz = m.mesh.position.z + (vz1 / vl1) * 1.4 * dt;
+        const nx = m.mesh.position.x + (vx1 / vl1) * cfg.manSpd * dt, nz = m.mesh.position.z + (vz1 / vl1) * cfg.manSpd * dt;
         if (!solid(nx, nz)) {
           m.mesh.position.set(nx, 0, nz); m.mesh.rotation.y = Math.atan2(vx1, vz1);
           m.lastStepT -= dt; if (m.lastStepT <= 0) { m.lastStepT = 0.65; scrape(false); }
@@ -2430,10 +2634,13 @@
     }
     blackT = Math.max(0, blackT - dt);
 
+    bloodLensAmt = Math.max(0, bloodLensAmt - dt * 0.14);
+    $('blood-lens').style.opacity = Math.min(0.95, bloodLensAmt + (downed ? 0.55 : 0) + (got * 0.06) + (dread > 0.65 ? (dread - 0.65) * 0.8 : 0));
     $('st').style.opacity = near * 0.28 + dread * 0.18 + (shake > 0 ? 0.3 : 0);
     const chaseRed = (aiState === 'chase' || dashS === 1) ? (0.04 + Math.max(0, Math.sin(tm * 10)) * 0.07) : 0;
+    const dollRed = got * 0.012;
     const fogBase = nvOn ? 0.075 : 0.04;
-    scene.fog.color.setRGB(fogBase + near * 0.04 + chaseRed, fogBase + (nvOn ? 0.05 : 0), fogBase);
+    scene.fog.color.setRGB(fogBase + near * 0.04 + chaseRed + dollRed, fogBase + (nvOn ? 0.05 : 0), fogBase);
     scene.background.copy(scene.fog.color);
     enEyeLight.intensity = (aiState === 'check_locker' && hidden) ? 1.1 : (aiState === 'chase' ? 0.95 : 0.45);
     bw = nvOn ? 0 : 1;
@@ -2511,11 +2718,13 @@
     if (!hidden && !nearSwitch && !nearL && !nearD && !nearN && !nearMate) phones.forEach(ph => { if (!ph.used && Math.hypot(P.x - ph.x, P.z - ph.z) < 1.7) nearPhone = ph; });
     nearBed = null;
     if (!hidden && !nearPhone && !nearSwitch && !nearL && !nearD && !nearN && !nearMate) beds.forEach(b => { if (!b.searched && Math.hypot(P.x - b.x, P.z - b.z) < 1.9) nearBed = b; });
+    nearCorpse = null;
+    if (!hidden && !nearBed && !nearPhone && !nearSwitch && !nearL && !nearD && !nearN && !nearMate) puddles.forEach(pd => { if (pd.corpse && !pd.inspected && Math.hypot(P.x - pd.x, P.z - pd.z) < 1.8) nearCorpse = pd; });
     nearPhys = null;
-    if (!hidden && !nearBed && !nearPhone && !nearSwitch && !nearL && !nearD && !nearN && !nearMate) physProps.forEach(p => { if (Math.hypot(P.x - p.x, P.z - p.z) < 1.65) nearPhys = p; });
+    if (!hidden && !nearCorpse && !nearBed && !nearPhone && !nearSwitch && !nearL && !nearD && !nearN && !nearMate) physProps.forEach(p => { if (Math.hypot(P.x - p.x, P.z - p.z) < 1.65) nearPhys = p; });
 
     const hbn = $('hb');
-    const canAct = !downed && (nearMate || nearL || nearD || nearN || nearSwitch || nearPhone || nearBed || nearPhys);
+    const canAct = !downed && (nearMate || nearL || nearD || nearN || nearSwitch || nearPhone || nearBed || nearCorpse || nearPhys);
     hbn.style.display = canAct ? 'flex' : 'none';
     $('ch').classList.toggle('active', !!canAct);
     if (canAct) {
@@ -2529,6 +2738,7 @@
         nearSwitch ? (nearSwitch.lamp.userOff ? 'NYALAKAN LAMPU' : 'MATIKAN LAMPU') :
         nearPhone ? 'ANGKAT TELEPON' :
         nearBed ? 'PERIKSA RANJANG' :
+        nearCorpse ? 'PERIKSA JASAD' :
         ('DORONG / PERIKSA ' + nearPhys.type)
       );
     }
@@ -2581,14 +2791,22 @@
   }
 
   function dollEvent() {
-    if (got === 1) msg('Tawa anak kecil menggema di kejauhan...');
-    else if (got === 2) {
+    bloodLensAmt = Math.min(1, bloodLensAmt + 0.35);
+    if (got === 1) {
+      storyBanner('BAB I: Tag nama di boneka berdarah ini bertuliskan "SARI W. — PASIEN 09". Suara tawa anak kecil menggema di lorong...', 4800);
+    } else if (got === 2) {
+      storyBanner('BAB II: Kamu teringat catatan adikmu—ruang isolasi ini terbakar pada malam 12 Desember 1997. Seseorang menggedor dari kegelapan!', 4800);
       speak('Kembalikan bonekaku!'); bang();
       if ((!isMultiplayer || window.LorongNet.isHost) && aiState === 'patrol') { aiState = 'investigate'; setAiGoal(Math.floor(P.x / S), Math.floor(P.z / S)); }
-    } else if (got === 3) { siren(); blackout(); }
-    else if (got === 4) { msg('JANGAN MENOLEH!'); behindStalker(); }
-    else {
-      msg('Pintu keluar terbuka! Lampu hijau menyala. LARI!', 5000); noise(1.2, 0.55);
+    } else if (got === 3) {
+      storyBanner('BAB III: Suara serak di lorong itu mulai memanggil namamu sendiri. Lampu bangsal padam!', 4800);
+      siren(); blackout();
+    } else if (got === 4) {
+      storyBanner('BAB IV: Tinggal satu boneka tersisa. Dinding terasa berdarah dan napas dingin menempel di tengkukmu—JANGAN MENOLEH!', 4800);
+      behindStalker();
+    } else {
+      storyBanner('BAB V: Kelima segel boneka hancur! Lampu hijau Pintu Keluar menyala—LARI KELUAR SEKARANG!', 5500);
+      noise(1.2, 0.55);
       if (!isMultiplayer || window.LorongNet.isHost) { aiState = 'investigate'; setAiGoal(Math.floor(P.x / S), Math.floor(P.z / S)); }
     }
   }
@@ -2640,7 +2858,7 @@
     }
     vx.putImageData(im, 0, 0);
 
-    if (state === 'play') {
+    if (state === 'play' || state === 'cutscene') {
       vx.font = '10px monospace'; vx.fillStyle = nvOn ? '#9dffab' : '#e8e8e8';
       vx.fillText('PLAY ▶  DEC 12 1997  03:' + String(14 + ((tm / 60) | 0)).padStart(2, '0'), 5, h - 6);
     }
@@ -2654,6 +2872,7 @@
     if (fa > 2) { if (fn > 25 && fn / fa < 24 && qh > 104) { qh = Math.round(qh * 0.84); resize(); } fa = fn = 0; }
     const dt = Math.min(rd, 0.05); last = t;
     if (state === 'play' && !noteOpen) upd(dt);
+    else if (state === 'cutscene') updCutscene(dt);
     else if (state === 'menu') {
       const mt = t * 0.001;
       cam.position.set(1.5 * S + Math.sin(mt * 0.35) * 0.14, 1.55 + Math.sin(mt * 1.3) * 0.018, 1.5 * S + Math.cos(mt * 0.25) * 0.14);
